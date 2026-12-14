@@ -102,20 +102,22 @@ button{-webkit-tap-highlight-color:transparent}
 .ps span{font:400 22px Lalezar;color:var(--mut)}
 .ps.on{border-color:var(--tc);box-shadow:0 0 0 1px var(--tc),0 0 36px -6px var(--tc);transform:scale(1.07)}
 .ps-mid{color:var(--mut);font-weight:700}
-.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:14px;width:min(1320px,100%)}
-.cat{position:relative;aspect-ratio:1.4;border:0;border-radius:24px;cursor:pointer;color:#fff;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;transition:transform .4s var(--spring),box-shadow .4s}
+#pick{gap:16px;padding:20px 28px}
+.cat-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;width:min(1320px,100%)}
+.cat{position:relative;min-height:104px;padding:12px 6px;border:0;border-radius:24px;cursor:pointer;color:#fff;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;transition:transform .4s var(--spring),box-shadow .4s}
 .cat::before{content:'';position:absolute;inset:0;background:radial-gradient(120% 80% at 50% -10%,rgba(255,255,255,.35),transparent 55%);pointer-events:none}
 .cat::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .7s var(--ease);pointer-events:none}
 .cat:hover:not(:disabled)::after{left:120%}
-.cat i{font-style:normal;font-size:40px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.3));transition:transform .45s var(--spring)}
-.cat b{font-size:17px;line-height:1.3;text-align:center;padding:0 6px;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.35);position:relative}
+.cat i{font-style:normal;font-size:34px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.3));transition:transform .45s var(--spring)}
+.cat b{font-size:16.5px;line-height:1.3;text-align:center;padding:0 4px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.45);position:relative}
 .cat small{font-size:12px;opacity:.8;font-weight:700;position:relative}
 .cat:hover:not(:disabled){transform:translateY(-6px) scale(1.04);box-shadow:0 24px 50px rgba(0,0,0,.45),0 0 0 3px var(--tc),0 0 40px -4px var(--tc)}
 .cat:hover:not(:disabled) i{transform:scale(1.18) rotate(-8deg)}
 .cat:disabled{cursor:default}
 .cat.picked{transform:scale(.94);box-shadow:0 0 0 3px var(--tc),0 0 34px -6px var(--tc)}
-.cat.picked i,.cat.picked b,.cat.picked small{opacity:.4}
-.cat em{position:absolute;bottom:10px;padding:3px 14px;border-radius:99px;background:var(--tc);color:#0b0920;font-style:normal;font-weight:900;font-size:13px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat.picked{filter:saturate(.55) brightness(.8)}
+.cat.picked i{opacity:.35}
+.cat em{position:absolute;top:6px;padding:2px 8px;border-radius:99px;background:var(--tc);color:#0b0920;font-style:normal;font-weight:900;font-size:12px;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cat-grid.enter .cat{animation:popIn .7s var(--spring) backwards;animation-delay:calc(var(--d)*55ms + .2s)}
 .cat.just{animation:pickPop .8s var(--spring)}
 @keyframes pickPop{0%{transform:scale(1)}35%{transform:scale(1.15) rotate(-3deg)}100%{transform:scale(.94)}}
@@ -128,6 +130,13 @@ button{-webkit-tap-highlight-color:transparent}
 .tname{grid-area:n;font-weight:900;font-size:21px;color:var(--tc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tscore{grid-area:s;font:400 52px/1 Lalezar;color:#fff;text-shadow:0 0 26px var(--tc);min-width:2.2ch;text-align:center}
 .tlife{grid-area:l;display:flex;gap:6px}
+.team{cursor:pointer}
+.pm{position:absolute;bottom:-11px;inset-inline-end:14px;padding:0 10px;height:22px;border-radius:99px;border:1px solid var(--tc);background:#1a1342;color:var(--tc);font-size:13px;font-weight:900;line-height:20px}
+.adj{position:absolute;top:calc(100% + 16px);inset-inline:0;z-index:5;display:none;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px;border-radius:18px;background:rgba(20,15,50,.97);border:1px solid var(--tc);box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 30px -10px var(--tc);cursor:default}
+.team.open .adj{display:flex;animation:upIn .35s var(--ease)}
+.adj button{direction:ltr;min-width:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font:400 22px/1 Lalezar;cursor:pointer}
+.adj button.m{color:#fca5a5}.adj button.p{color:#86efac}
+.adj small{width:100%;text-align:center;color:var(--mut);font-weight:700;font-size:13px}
 .tlife span{display:inline-grid;place-items:center;min-width:32px;height:26px;padding:0 4px;border-radius:8px;background:rgba(255,255,255,.08);font-size:13px;font-weight:900;transition:.4s}
 .tlife span.gone{opacity:.22;filter:grayscale(1);transform:scale(.85)}
 .tturn{position:absolute;top:-12px;inset-inline-start:18px;padding:2px 12px;border-radius:99px;background:var(--tc);color:#0b0920;font-size:12.5px;font-weight:900;opacity:0;transform:translateY(8px);transition:.5s var(--spring)}
@@ -138,11 +147,11 @@ button{-webkit-tap-highlight-color:transparent}
 .tools{display:flex;gap:8px}
 .icon{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;font-size:17px;transition:.2s}
 .icon:hover{background:rgba(255,255,255,.14)}
-.board{flex:1;width:100%;max-width:1500px;min-height:0;display:grid;grid-template-columns:repeat(var(--n),minmax(112px,1fr));grid-template-rows:auto repeat(6,minmax(48px,1fr));grid-auto-flow:column;gap:11px;overflow:auto;padding:6px}
+.board{flex:1;width:100%;max-width:1500px;min-height:0;display:grid;grid-template-columns:repeat(var(--n),minmax(84px,1fr));grid-template-rows:auto repeat(6,minmax(48px,1fr));grid-auto-flow:column;gap:11px;overflow:auto;padding:6px}
 .ch{position:relative;border-radius:18px;padding:12px 8px 14px;background:linear-gradient(145deg,var(--c1),var(--c2));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .ch::after{content:'';position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--tc);box-shadow:0 0 12px var(--tc)}
 .ch i{font-style:normal;font-size:30px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
-.ch b{font-size:15px;font-weight:900;text-align:center;line-height:1.35;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.ch b{font-size:clamp(13px,1.35vw,16px);font-weight:900;text-align:center;line-height:1.35;text-shadow:0 2px 6px rgba(0,0,0,.35)}
 .cell{position:relative;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));font:400 clamp(26px,2.8vw,42px)/1 Lalezar;color:var(--gold);text-shadow:0 0 22px rgba(247,201,72,.45);cursor:pointer;transition:transform .35s var(--spring),box-shadow .35s,border-color .35s,background .35s,opacity .3s;display:grid;place-items:center}
 button.cell:hover{transform:translateY(-4px) scale(1.04);border-color:var(--tc);background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 18%,transparent),rgba(255,255,255,.03));box-shadow:0 0 0 1px var(--tc),0 14px 32px -8px var(--tc)}
 .cell.used{cursor:default;font:800 13px/1.3 Cairo;color:var(--mut);text-shadow:none;opacity:.55;padding:4px;text-align:center}
@@ -177,7 +186,14 @@ button.cell:hover{transform:translateY(-4px) scale(1.04);border-color:var(--tc);
 .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:800;font-size:15px}
 .chip.pts{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .chip.bd{background:var(--tc);color:#0b0920;border:0;animation:popIn .6s var(--spring)}
-.q-mid{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow:auto;padding:6px 0}
+.q-mid{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:28px;padding:6px 0}
+.q-col{flex:1;min-width:0;max-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;overflow:auto;scrollbar-width:none}
+.q-col::-webkit-scrollbar{display:none}
+.q-img{display:none;max-width:46%;max-height:100%;min-height:0;object-fit:contain;border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.q-img.on{display:block;animation:imgIn 1.1s var(--ease)}
+@keyframes imgIn{from{opacity:0;transform:scale(.85) rotate(-3deg);filter:blur(12px)}}
+.q-mid.done .q-text{font-size:clamp(18px,2vw,26px);opacity:.75;transition:font-size .6s,opacity .6s}
+.q-fact{max-width:640px;margin-top:6px;font-size:clamp(15px,1.45vw,19px);font-weight:700;line-height:1.7;color:#e9e3ff;text-align:center}
 .q-text{font-size:clamp(24px,3.1vw,42px);font-weight:800;line-height:1.65;text-align:center;max-width:900px}
 .q-text span{display:inline-block;opacity:0;animation:wordIn .75s var(--ease) forwards}
 @keyframes wordIn{from{opacity:0;transform:translateY(20px) scale(.95);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
@@ -190,7 +206,7 @@ button.cell:hover{transform:translateY(-4px) scale(1.04);border-color:var(--tc);
 .q-ans{display:none}
 .q-ans.show{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 34px 14px;border-radius:20px;background:linear-gradient(180deg,rgba(247,201,72,.2),rgba(247,201,72,.06));border:1px solid rgba(247,201,72,.6);box-shadow:0 0 50px rgba(247,201,72,.25);animation:ansIn 1s var(--spring)}
 .q-ans small{color:var(--mut);font-weight:800;font-size:14px}
-.q-ans b{font-size:clamp(24px,2.9vw,38px);color:var(--gold);font-weight:900;text-align:center}
+.q-ans b{font-size:clamp(22px,2.6vw,34px);color:var(--gold);font-weight:900;text-align:center}
 .q-ans.bad{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.06);box-shadow:none}
 .q-ans.bad b{color:#fff}
 @keyframes ansIn{from{opacity:0;transform:translateY(26px) scale(.8);filter:blur(8px)}}
@@ -250,8 +266,9 @@ button.cell:hover{transform:translateY(-4px) scale(1.04);border-color:var(--tc);
  .ov{padding-top:178px}
  .jb{min-width:140px;font-size:17px}
  .back{padding:16px 18px}
- .cat-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+ .cat-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
 }
+@media (max-width:980px){.cat-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}}
 </style>
 </head>
 <body>
@@ -318,7 +335,7 @@ button.cell:hover{transform:translateY(-4px) scale(1.04);border-color:var(--tc);
         <div class="face front"><i id="fIcon"></i><div class="f-cat" id="fCat"></div><div class="f-pts" id="fPts"></div></div>
         <div class="face back">
           <div class="q-top"><span class="chip" id="bCat"></span><span class="chip pts" id="bPts"></span><span id="badges" style="display:contents"></span></div>
-          <div class="q-mid"><div class="q-text" id="qText"></div><div class="q-hint" id="qHint"></div><div class="q-ans" id="qAns"></div></div>
+          <div class="q-mid" id="qMid"><img class="q-img" id="qImg" alt=""><div class="q-col"><div class="q-text" id="qText"></div><div class="q-hint" id="qHint"></div><div class="q-ans" id="qAns"></div></div></div>
           <div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="bar" cx="50" cy="50" r="44"/></svg><b></b></div>
         </div>
       </div>
@@ -423,7 +440,7 @@ function renderPick(){
     .join(`<div class="ps-mid">${done?'اكتمل الاختيار ✓':'← دور الاختيار →'}</div>`);
   grid.classList.toggle('t0',t===0);grid.classList.toggle('t1',t===1);
   grid.innerHTML=CATS.map((c,i)=>{const p=G.picks.find(p=>p.ci===i);
-    return `<button class="cat ${p?'picked t'+p.owner:''} ${G.just===i?'just':''}" data-i="${i}" style="--c1:${c.c[0]};--c2:${c.c[1]};--d:${i}" ${p||done?'disabled':''}><i>${c.icon}</i><b>${c.name}</b><small>${c.q.flat().length} سؤالاً</small>${p?`<em>${esc(S.names[p.owner])}</em>`:''}</button>`}).join('');
+    return `<button class="cat ${p?'picked t'+p.owner:''} ${G.just===i?'just':''}" data-i="${i}" style="--c1:${c.c[0]};--c2:${c.c[1]};--d:${i}" ${p||done?'disabled':''}><i>${c.icon}</i><b>${c.name}</b>${p?`<em>${esc(S.names[p.owner])}</em>`:''}</button>`}).join('');
   G.just=-1;$('#goBoard').disabled=!done;$('#pickUndo').disabled=!G.picks.length;$('#pickRand').disabled=done}
 function doPick(ci){if(pickDone()||G.picks.some(p=>p.ci===ci))return;G.picks.push({ci,owner:pickTurn()});G.just=ci;SFX.pick();renderPick();if(pickDone())toast('اكتمل اختيار الفئات — جاهزون للانطلاق!')}
 $('#catGrid').onclick=e=>{const b=e.target.closest('.cat');if(b&&!b.disabled)doPick(+b.dataset.i)};
@@ -435,7 +452,13 @@ $('#goBoard').onclick=startGame;
 function startGame(){
   G.cats=G.picks.map(p=>({cat:CATS[p.ci],owner:p.owner}));G.turn=Math.random()<.5?0:1;
   initHud();renderBoard(true);show('game');SFX.flip();setTimeout(()=>toast(`🎲 القرعة: يبدأ «${S.names[G.turn]}» باختيار السؤال الأول`),1400)}
-function initHud(){[0,1].forEach(i=>{$('#T'+i).innerHTML=`<div class="tname">${esc(S.names[i])}</div><div class="tscore" id="sc${i}">${G.score[i]}</div><div class="tlife" id="tl${i}"></div><div class="tturn">دوركم ✦</div>`});updateHud()}
+function initHud(){[0,1].forEach(i=>{$('#T'+i).innerHTML=`<div class="tname">${esc(S.names[i])}</div><div class="tscore" id="sc${i}">${G.score[i]}</div><div class="tlife" id="tl${i}"></div><div class="tturn">دوركم ✦</div><span class="pm">± تعديل</span><div class="adj"><small>تعديل نقاط «${esc(S.names[i])}» يدوياً</small>${[-100,-50,50,100].map(d=>`<button class="${d<0?'m':'p'}" data-d="${d}">${d>0?'+'+d:'−'+-d}</button>`).join('')}</div>`});updateHud()}
+// manual score fix: tap a team card, then a ± button
+$('.hud').addEventListener('click',e=>{
+  const team=e.target.closest('.team');if(!team)return;const i=+team.id[1],b=e.target.closest('.adj button');
+  if(b){G.score[i]+=+b.dataset.d;countUp(i);SFX.click();team.animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:400});return}
+  if(e.target.closest('.adj'))return;
+  const open=!team.classList.contains('open');document.querySelectorAll('.team').forEach(t=>t.classList.remove('open'));team.classList.toggle('open',open);SFX.click()});
 function updateHud(){
   [0,1].forEach(i=>{$('#T'+i).classList.toggle('turn',(Q?Q.cur:G.turn)===i);
     $('#tl'+i).innerHTML=LIFES.map(l=>`<span class="${G.life[i][l.k]?'':'gone'}" title="${l.n}">${l.i}</span>`).join('')});
@@ -457,12 +480,16 @@ function draw(cat,li){
   let pool=S.noRep?ids.filter(id=>!USED.has(id)):ids;
   if(!pool.length){ids.forEach(id=>USED.delete(id));pool=ids;toast('انتهت أسئلة هذا المستوى الجديدة — بدأت دورة جديدة')}
   const id=pool[Math.random()*pool.length|0];USED.add(id);store.set('used',[...USED]);
-  const [q,a='']=cat.q[li][+id.split('.')[2]].split('|');return {q:q.trim(),a:a.trim()}}
+  const [q,a='',f='',img='']=cat.q[li][+id.split('.')[2]].split('|').map(s=>s.trim());return {id,q,a,f,img}}
+// resolves false if the picture can't load in time, so a text question is drawn instead
+const loadImg=(src,ms)=>new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);setTimeout(()=>r(im.complete&&im.naturalWidth>0),ms);im.src=src});
 
 /* ---------- question flow ---------- */
 async function openQ(ci,li,cell){
-  busy=true;const c=G.cats[ci].cat,{q,a}=draw(c,li);
-  Q={ci,li,cell,q,a,chooser:G.turn,cur:G.turn,phase:0,dbl:[0,0],retry:[0,0],hint:0,done:0};
+  busy=true;const c=G.cats[ci].cat;let D=draw(c,li);const imgOk=D.img?loadImg(D.img,4500):null;
+  Q={ci,li,cell,...D,chooser:G.turn,cur:G.turn,phase:0,dbl:[0,0],retry:[0,0],hint:0,done:0};
+  document.querySelectorAll('.team').forEach(t=>t.classList.remove('open'));
+  const im=$('#qImg');im.className='q-img';im.removeAttribute('src');$('#qMid').className='q-mid';
   const ov=$('#qv'),card=$('#qcard');
   card.style.setProperty('--c1',c.c[0]);card.style.setProperty('--c2',c.c[1]);
   $('#fIcon').textContent=c.icon;$('#fCat').textContent=c.name;$('#fPts').textContent=VALUES[li];
@@ -475,9 +502,11 @@ async function openQ(ci,li,cell){
   card.style.transform=rectTransform(cell.getBoundingClientRect(),card.getBoundingClientRect());void card.offsetWidth;
   card.style.transition='transform 1s var(--ease)';card.style.transform='';cell.classList.add('opening');SFX.whoosh();
   await wait(1700);
+  if(imgOk&&!await imgOk){USED.delete(D.id);let n=0;do{D=draw(c,li)}while(D.img&&++n<40);Object.assign(Q,D,{img:''});toast('تعذّر تحميل الصورة — سؤال بديل')}
+  if(Q.img){im.src=Q.img;im.classList.add('on')}
   card.classList.add('flipped');SFX.flip();
-  await wait(850);
-  const words=q.split(/\s+/);
+  await wait(Q.img?1500:850);
+  const words=Q.q.split(/\s+/);
   $('#qText').innerHTML=words.map((w,i)=>`<span style="animation-delay:${i*95}ms">${esc(w)}</span>`).join(' ');
   await wait(words.length*95+750);
   banner();renderCtrl();$('#timer').classList.add('show');startTimer(S.time);updateHud();busy=false}
@@ -520,7 +549,7 @@ async function resolve(w){
   Q.done=1;busy=true;stopTimer();
   const pts=w>=0?VALUES[Q.li]*(Q.dbl[w]?2:1):0;G.used[Q.ci+'-'+Q.li]={w,pts};
   $('#qCtrl').innerHTML='';$('#qHint').innerHTML='';
-  const A=$('#qAns');A.innerHTML=`<small>الإجابة</small><b>${esc(Q.a)}</b>`;A.className='q-ans show '+(w>=0?'':'bad');
+  const A=$('#qAns');A.innerHTML=`<small>الإجابة</small><b>${esc(Q.a)}</b>${Q.f?`<p class="q-fact">💡 ${esc(Q.f)}</p>`:''}`;A.className='q-ans show '+(w>=0?'':'bad');$('#qMid').classList.add('done');
   if(w>=0){SFX.ok();G.score[w]+=pts;const r=$('#qcard').getBoundingClientRect();burst(TC[w],r.left+r.width/2,r.top+r.height/2);flyPts(w,pts)}
   await wait(900);
   $('#qCtrl').innerHTML=`<div class="result ${w>=0?'':'bad'}">${w>=0?`🎉 <b style="color:${TC[w]}">${esc(S.names[w])}</b> +${pts} نقطة`:'لم يحصل أحد على النقاط هذه المرة'}</div><button class="btn" id="contBtn">متابعة ←</button>`;
