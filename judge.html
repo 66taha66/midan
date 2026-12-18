@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ميدان — الحكَم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f7c948;--a:#2dd4bf;--b:#f472b6;--line:rgba(255,255,255,.12);--mut:#a9a2cf}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Cairo,system-ui,sans-serif;color:#f5f2ff;background:radial-gradient(120% 80% at 50% 0%,#2a1766,#0b0920 70%);padding:14px 14px 24px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+header b{font:400 28px Lalezar;color:var(--gold)}
+#st{font-size:13px;font-weight:700;color:var(--mut)}#st.on{color:#4ade80}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sc div{border:1px solid var(--line);border-radius:14px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.sc .t0{color:var(--a)}.sc .t1{color:var(--b)}.sc .cur{border-color:currentColor;background:rgba(255,255,255,.06)}
+.sc span{color:#fff;font:400 22px Lalezar}
+.card{border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.05);padding:14px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800}
+.top span{border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.who{font-weight:900;font-size:16px}
+.q{font-size:19px;font-weight:800;line-height:1.6}
+img{width:100%;max-height:34vh;object-fit:contain;border-radius:14px;background:rgba(0,0,0,.25)}
+.ans{border:2px solid var(--gold);border-radius:16px;padding:10px 12px;background:rgba(247,201,72,.1);text-align:center}
+.ans small{color:var(--mut);font-weight:700}.ans b{display:block;font-size:26px;color:var(--gold);line-height:1.4}
+.fact{color:var(--mut);font-size:14px;line-height:1.7;margin:0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.btns button{border:0;border-radius:16px;padding:18px 8px;font:900 19px Cairo;color:#fff;cursor:pointer}
+.ok{background:linear-gradient(180deg,#22c55e,#15803d)}.no{background:linear-gradient(180deg,#ef4444,#b91c1c)}
+.btns button:disabled{opacity:.35}
+.res{text-align:center;font-weight:900;font-size:18px}
+.wait{text-align:center;color:var(--mut);font-weight:800;padding:40px 0}
+.join{display:flex;flex-direction:column;gap:10px;align-items:center;padding:30px 0}
+.join input{font:400 34px Lalezar;text-align:center;letter-spacing:6px;width:200px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;padding:6px}
+.join button{border:0;border-radius:14px;padding:10px 26px;font:900 17px Cairo;background:var(--gold);color:#1a1033}
+</style>
+</head>
+<body>
+<header><b>ميدان · الحكَم</b><span id="st">جارٍ الاتصال…</span></header>
+<div class="sc" id="sc"></div>
+<main id="main"><div class="wait">جارٍ الاتصال بالشاشة…</div></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let code=new URLSearchParams(location.search).get('r')||'',peer=null,conn=null,last=null,lastKey='';
+function addScript(urls){return new Promise((res,rej)=>{const go=i=>{if(i>=urls.length)return rej();const s=document.createElement('script');s.src=urls[i];s.onload=res;s.onerror=()=>go(i+1);document.head.appendChild(s)};go(0)})}
+function st(t,ok){$('#st').textContent=t;$("#st").classList.toggle("on",!!ok)}
+function askCode(){st('');$('#main').innerHTML=`<div class="join"><div>اكتب رمز الغرفة الظاهر على الشاشة</div><input id="ci" inputmode="numeric" maxlength="5"><button id="cb">دخول</button></div>`;
+  $('#cb').onclick=()=>{code=$('#ci').value.trim();if(/^\d{5}$/.test(code)){history.replaceState(0,'','?r='+code);connect()}}}
+async function connect(){
+  if(!code)return askCode();st('جارٍ الاتصال…');
+  if(!window.Peer)try{await addScript(['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'])}catch(e){st('تعذّر التحميل — تحقق من الإنترنت');return}
+  if(!peer||peer.destroyed){peer=new Peer();await new Promise(r=>{peer.on('open',r);peer.on('error',r)})}
+  conn=peer.connect('midan-j-'+code,{serialization:'json'});let opened=false;
+  const retry=()=>{if(conn&&conn.open)return;st('انقطع الاتصال — إعادة المحاولة…');setTimeout(connect,2500)};
+  const to=setTimeout(()=>{if(!opened){try{conn.close()}catch(e){}st('لم أجد الشاشة — تأكد من الرمز');setTimeout(connect,3000)}},8000);
+  conn.on('open',()=>{opened=true;clearTimeout(to);st('✓ متصل',1)});
+  conn.on('data',d=>{if(d&&d.t==='state')render(d)});
+  conn.on('close',()=>{if(opened)retry()});conn.on('error',()=>{})}
+function send(ok){if(conn&&conn.open){conn.send({t:'judge',ok});document.querySelectorAll('.btns button').forEach(b=>b.disabled=true)}}
+function render(d){last=d;
+  $('#sc').innerHTML=[0,1].map(i=>`<div class="t${i} ${d.q&&!d.q.done&&d.q.cur===i?'cur':''}">${esc(d.names[i])}<span>${d.score[i]}</span></div>`).join('');
+  const q=d.q;if(!q){$('#main').innerHTML='<div class="wait">بانتظار السؤال التالي…</div>';lastKey='';return}
+  const key=q.q+'|'+q.a;if(key!==lastKey){lastKey=key;if(tapped&&navigator.vibrate)navigator.vibrate(60)}
+  const res=q.done?(q.res>=0?`🎉 أخذ «${esc(d.names[q.res])}» النقاط`:'لم يحصل أحد على النقاط'):'';
+  $('#main').innerHTML=`<div class="card">
+    <div class="top"><span>${esc(q.cat)}</span><span>${q.pts} نقطة${q.dbl?' ×2':''}</span></div>
+    ${q.done?'':`<div class="who" style="color:${q.cur?'var(--b)':'var(--a)'}">يجيب الآن: ${esc(q.team)}</div>`}
+    <div class="q">${esc(q.q)}</div>${q.img?`<img src="${esc(q.img)}" alt="">`:''}
+    <div class="ans"><small>الإجابة</small><b>${esc(q.a)}</b></div>${q.f?`<p class="fact">💡 ${esc(q.f)}</p>`:''}
+    ${q.done?`<div class="res">${res}</div>`:`<div class="btns"><button class="ok" ${q.ready?'':'disabled'} onclick="send(true)">✔ صحيحة</button><button class="no" ${q.ready?'':'disabled'} onclick="send(false)">✘ خاطئة</button></div>`}
+  </div>`}
+// keep the judge's screen awake while the page is open
+let tapped=false;addEventListener("pointerdown",()=>tapped=true,{once:true});
+addEventListener("click",()=>{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})},{once:true});
+connect();
+</script>
+</body>
+</html>
