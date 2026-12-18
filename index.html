@@ -104,7 +104,7 @@ button{-webkit-tap-highlight-color:transparent}
 .ps.on{border-color:var(--tc);box-shadow:0 0 0 1px var(--tc),0 0 36px -6px var(--tc);transform:scale(1.07)}
 .ps-mid{color:var(--mut);font-weight:700}
 #pick{gap:16px;padding:20px 28px}
-.cat-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;width:min(1320px,100%)}
+.cat-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:12px;width:min(1400px,100%)}
 .cat{position:relative;min-height:104px;padding:12px 6px;border:0;border-radius:24px;cursor:pointer;color:#fff;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;transition:transform .4s var(--spring),box-shadow .4s}
 .cat::before{content:'';position:absolute;inset:0;background:radial-gradient(120% 80% at 50% -10%,rgba(255,255,255,.35),transparent 55%);pointer-events:none}
 .cat::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .7s var(--ease);pointer-events:none}
@@ -273,6 +273,16 @@ button.cell:hover{transform:translateY(-4px) scale(1.04);border-color:var(--tc);
 .fsb{display:grid;place-items:center}.fsb .fs-off,.is-fs .fsb .fs-on{display:none}.is-fs .fsb .fs-off{display:inline}
 #fsFloat{position:fixed;top:14px;left:14px;z-index:50;opacity:.75}#fsFloat:hover{opacity:1}
 body:has(#game.show) #fsFloat,.no-fs .fsb{display:none!important}
+.tlife span.can{cursor:pointer;box-shadow:0 0 0 2px var(--tc);animation:canPulse 1.6s ease-in-out infinite}.tlife span.on{background:var(--gold,#f7c948);color:#1a1342;box-shadow:0 0 0 2px #fff,0 0 18px #f7c948;animation:none;transform:scale(1.12)}
+@keyframes canPulse{50%{box-shadow:0 0 0 2px var(--tc),0 0 14px var(--tc)}}
+.one{color:var(--mut);font-size:13px;font-weight:700;margin-top:-4px}
+.jm{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(5,3,20,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.jm.show{display:flex}
+.jm .panel{padding:26px 30px;text-align:center;max-width:min(560px,92vw);display:flex;flex-direction:column;gap:12px;align-items:center}
+.jm h3{margin:0;font-size:24px}.jm p{margin:0;color:var(--mut);font-size:15px;line-height:1.7}
+.jm .qr{background:#fff;border-radius:16px;padding:10px;width:230px;height:230px;display:grid;place-items:center;color:#333;font-weight:800}.jm .qr svg{width:100%;height:100%}
+.jm .code{font:400 34px Lalezar;letter-spacing:6px;color:var(--gold)}.jm .jst{font-weight:900}.jm .jst.ok{color:#4ade80}
+.jm a{color:var(--mut);font-size:12px;word-break:break-all}
+#jBtn.on{border-color:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,.35)}
 </style>
 </head>
 <body>
@@ -308,12 +318,13 @@ body:has(#game.show) #fsFloat,.no-fs .fsb{display:none!important}
       <ul>
         <li>• يختار الفريقان فئاتهما <b>بالتناوب</b>، ولكل فئة 6 أسئلة من <b>100</b> (سهل) إلى <b>600</b> (صعب جداً).</li>
         <li>• صاحب الدور يختار السؤال ويجيب <b>أولاً</b>؛ إن أخطأ انتقلت الفرصة للخصم، وإن أخطأ الخصم لا يأخذ أحد النقاط.</li>
+        <li>• لكل فريق <b>وسيلة مساعدة واحدة</b> فقط في السؤال الواحد.</li>
         <li>• بعد كل سؤال ينتقل <b>دور الاختيار</b> للفريق الآخر. لا توجد خيارات — الإجابة شفهية والحكَم يقرّر.</li>
       </ul>
       <div class="lifes-info" id="lifesInfo"></div>
     </div>
   </div>
-  <div class="actions"><button class="btn ghost" id="resetHist">تصفير سجل الأسئلة</button><button class="btn" id="goPick">التالي: اختيار الفئات ←</button></div>
+  <div class="actions"><button class="btn ghost" id="jBtn2">📱 حكَم على الجوال</button><button class="btn ghost" id="resetHist">تصفير سجل الأسئلة</button><button class="btn" id="goPick">التالي: اختيار الفئات ←</button></div>
 </section>
 
 <section id="pick" class="screen">
@@ -326,7 +337,7 @@ body:has(#game.show) #fsFloat,.no-fs .fsb{display:none!important}
 <section id="game" class="screen">
   <header class="hud">
     <div class="team t0" id="T0"></div>
-    <div class="mid"><div class="mini-logo">ميدان</div><div id="left"></div><div class="tools"><button class="icon fsb" title="ملء الشاشة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fs-on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fs-off" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button class="icon" id="muteBtn" title="الصوت">🔊</button><button class="icon" id="endBtn" title="إنهاء المباراة">🏁</button></div></div>
+    <div class="mid"><div class="mini-logo">ميدان</div><div id="left"></div><div class="tools"><button class="icon fsb" title="ملء الشاشة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fs-on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fs-off" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button class="icon" id="jBtn" title="حكَم على الجوال">📱</button><button class="icon" id="muteBtn" title="الصوت">🔊</button><button class="icon" id="endBtn" title="إنهاء المباراة">🏁</button></div></div>
     <div class="team t1" id="T1"></div>
   </header>
   <div class="board" id="board"></div>
@@ -358,9 +369,18 @@ body:has(#game.show) #fsFloat,.no-fs .fsb{display:none!important}
   <div class="actions"><button class="btn ghost" id="toHome">الرئيسية</button><button class="btn" id="again">مباراة جديدة</button></div>
 </section>
 <div class="toast" id="toast"></div>
+<div class="jm" id="jm"><div class="panel">
+  <h3>📱 حكَم على الجوال</h3>
+  <p>يمسح الحكَم الرمز بكاميرا جواله، فيرى السؤال <b>والإجابة</b> على جواله وحده، ويضغط «صحيحة» أو «خاطئة» من هناك. لا تظهر الإجابة على هذه الشاشة.</p>
+  <div class="qr" id="jQr">جارٍ التجهيز…</div>
+  <div class="code" id="jCode"></div>
+  <div class="jst" id="jSt"></div>
+  <a id="jLink" target="_blank"></a>
+  <button class="btn" id="jClose">تمّ</button>
+</div></div>
 
 <!-- change v= with every questions.js upload, or browsers keep the old file -->
-<script src="questions.js?v=24cats"></script>
+<script src="questions.js?v=27cats"></script>
 <script>
 const $=s=>document.querySelector(s);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -369,7 +389,7 @@ const VALUES=[100,200,300,400,500,600], TC=['#2dd4bf','#f472b6'], CIRC=276.46;
 const LIFES=[
   {k:'hint',i:'💡',n:'تلميح',d:'يكشف أول حرف وعدد حروف الإجابة'},
   {k:'time',i:'⏱️',n:'وقت إضافي',d:'يضيف 30 ثانية إلى العدّاد'},
-  {k:'double',i:'×2',n:'مضاعفة',d:'نقاط السؤال ×2 إن أجبتم صحيحاً'},
+  {k:'double',i:'×2',n:'مضاعفة',d:'اضغطوا ×2 في بطاقة فريقكم قبل اختيار السؤال: نقاطه ×2 إن أجبتم صحيحاً'},
   {k:'retry',i:'🔁',n:'محاولة ثانية',d:'إن أخطأتم تجيبون مرة أخرى قبل الخصم'}];
 // questions.js: each level is a block of "question|answer" lines
 const CATS=window.CATS.map(c=>({...c,q:c.q.map(b=>b.trim().split('\n').map(s=>s.trim()).filter(Boolean))}));
@@ -436,7 +456,7 @@ $('#goPick').onclick=startPick;
 /* ---------- category draft ---------- */
 function startPick(){
   S.names=[$('#nA').value.trim()||'الفريق الأول',$('#nB').value.trim()||'الفريق الثاني'];saveS();SFX.pick();
-  G={picks:[],used:{},turn:0,score:[0,0],life:[{},{}]};shown[0]=shown[1]=0;
+  G={picks:[],used:{},turn:0,score:[0,0],life:[{},{}],arm:[0,0]};shown[0]=shown[1]=0;
   LIFES.forEach(l=>G.life[0][l.k]=G.life[1][l.k]=true);
   renderPick();enter($('#catGrid'),1600);show('pick')}
 const pickTurn=()=>G.picks.length%2, pickDone=()=>G.picks.length>=S.per*2;
@@ -462,13 +482,15 @@ function initHud(){[0,1].forEach(i=>{$('#T'+i).innerHTML=`<div class="tname">${e
 // manual score fix: tap a team card, then a ± button
 $('.hud').addEventListener('click',e=>{
   const team=e.target.closest('.team');if(!team)return;const i=+team.id[1],b=e.target.closest('.adj button');
-  if(b){G.score[i]+=+b.dataset.d;countUp(i);SFX.click();team.animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:400});return}
+  if(e.target.closest('[data-arm]')){if(!Q&&!busy&&G.turn===i&&G.life[i].double){G.arm[i]=G.arm[i]?0:1;SFX.pick();updateHud();toast(G.arm[i]?`×2 مفعّلة لـ «${S.names[i]}» — اختاروا السؤال الآن`:'أُلغيت المضاعفة')}return}
+  if(b){G.score[i]+=+b.dataset.d;countUp(i);J.push();SFX.click();team.animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:400});return}
   if(e.target.closest('.adj'))return;
   const open=!team.classList.contains('open');document.querySelectorAll('.team').forEach(t=>t.classList.remove('open'));team.classList.toggle('open',open);SFX.click()});
 function updateHud(){
   [0,1].forEach(i=>{$('#T'+i).classList.toggle('turn',(Q?Q.cur:G.turn)===i);
-    $('#tl'+i).innerHTML=LIFES.map(l=>`<span class="${G.life[i][l.k]?'':'gone'}" title="${l.n}">${l.i}</span>`).join('')});
-  $('#left').textContent=`تبقّى ${G.cats.length*6-Object.keys(G.used).length} سؤالاً`;$('#muteBtn').textContent=S.muted?'🔇':'🔊'}
+    const can=!Q&&G.turn===i&&G.life[i].double;
+    $('#tl'+i).innerHTML=LIFES.map(l=>l.k==='double'&&can?`<span class="${G.arm[i]?'on':'can'}" data-arm title="اضغطوا لتفعيل المضاعفة قبل اختيار السؤال">${l.i}</span>`:`<span class="${G.life[i][l.k]?'':'gone'}" title="${l.n}">${l.i}</span>`).join('')});
+  J.push();$('#left').textContent=`تبقّى ${G.cats.length*6-Object.keys(G.used).length} سؤالاً`;$('#muteBtn').textContent=S.muted?'🔇':'🔊'}
 function renderBoard(anim){
   const b=$('#board');b.style.setProperty('--n',G.cats.length);b.classList.toggle('t0',G.turn===0);b.classList.toggle('t1',G.turn===1);
   b.innerHTML=G.cats.map((c,ci)=>`<div class="ch t${c.owner}" style="--c1:${c.cat.c[0]};--c2:${c.cat.c[1]};--ci:${ci}"><i>${c.cat.icon}</i><b>${c.cat.name}</b></div>`+
@@ -498,14 +520,17 @@ const loadImg=(src,ms)=>new Promise(r=>{const im=new Image();im.onload=()=>r(tru
 /* ---------- question flow ---------- */
 async function openQ(ci,li,cell){
   busy=true;const c=G.cats[ci].cat;let D=draw(c,li);const imgOk=D.img?loadImg(D.img,4500):null;
-  Q={ci,li,cell,...D,chooser:G.turn,cur:G.turn,phase:0,dbl:[0,0],retry:[0,0],hint:0,done:0};
+  Q={ci,li,cell,...D,chooser:G.turn,cur:G.turn,phase:0,dbl:[0,0],retry:[0,0],life:[0,0],hint:0,done:0};
+  // a double armed before picking counts as the chooser's one lifeline for this question
+  if(G.arm[Q.chooser]&&G.life[Q.chooser].double){G.life[Q.chooser].double=false;Q.dbl[Q.chooser]=1;Q.life[Q.chooser]=1}
+  G.arm=[0,0];updateHud();J.push();
   document.querySelectorAll('.team').forEach(t=>t.classList.remove('open'));
   const im=$('#qImg');im.className='q-img';im.removeAttribute('src');$('#qMid').className='q-mid';
   const ov=$('#qv'),card=$('#qcard');
   card.style.setProperty('--c1',c.c[0]);card.style.setProperty('--c2',c.c[1]);
   $('#fIcon').textContent=c.icon;$('#fCat').textContent=c.name;$('#fPts').textContent=VALUES[li];
   $('#bCat').textContent=c.icon+' '+c.name;$('#bPts').textContent=VALUES[li]+' نقطة';
-  ['#qText','#qHint','#qAns','#badges','#qCtrl'].forEach(s=>$(s).innerHTML='');$('#qAns').className='q-ans';
+  ['#qText','#qHint','#qAns','#badges','#qCtrl'].forEach(s=>$(s).innerHTML='');renderBadges();$('#qAns').className='q-ans';
   $('#qBanner').className='q-banner';$('#timer').classList.remove('show');setTimer(S.time);
   card.classList.remove('flipped');ov.classList.add('show');
   // fly the card out of the clicked cell
@@ -514,6 +539,7 @@ async function openQ(ci,li,cell){
   card.style.transition='transform 1s var(--ease)';card.style.transform='';cell.classList.add('opening');SFX.whoosh();
   await wait(1700);
   if(imgOk&&!await imgOk){USED.delete(D.id);let n=0;do{D=draw(c,li)}while(D.img&&++n<40);Object.assign(Q,D,{img:''});toast('تعذّر تحميل الصورة — سؤال بديل')}
+  J.push();
   if(Q.img){im.src=Q.img;im.classList.add('on')}
   card.classList.add('flipped');SFX.flip();
   await wait(Q.img?1500:850);
@@ -524,9 +550,9 @@ async function openQ(ci,li,cell){
 function banner(html){const b=$('#qBanner');b.style.setProperty('--tc',TC[Q.cur]);b.innerHTML=html||`يجيب الآن: <b>${esc(S.names[Q.cur])}</b>`;replay(b,'show')}
 function renderCtrl(){
   const t=Q.cur,L=G.life[t];
-  $('#qCtrl').innerHTML=`<div class="lifes t${t}">${LIFES.map(l=>`<button class="lb" data-k="${l.k}" title="${l.d}" ${!L[l.k]||(l.k==='hint'&&Q.hint)?'disabled':''}><i>${l.i}</i>${l.n}</button>`).join('')}</div>
+  $('#qCtrl').innerHTML=`<div class="lifes t${t}">${LIFES.filter(l=>l.k!=='double').map(l=>`<button class="lb" data-k="${l.k}" title="${l.d}" ${!L[l.k]||Q.life[t]?'disabled':''}><i>${l.i}</i>${l.n}</button>`).join('')}</div>${Q.life[t]?'<small class="one">استخدمتم وسيلة المساعدة لهذا السؤال</small>':''}
    <div class="judge"><button class="jb ok" id="jOk">✔ إجابة صحيحة</button><button class="jb no" id="jNo">✘ إجابة خاطئة</button></div>
-   <button class="peek" id="peek">👁 اضغط مطوّلاً لرؤية الإجابة (للحكَم فقط)</button>`}
+   ${J.on()?'<div class="peek">📱 الحكَم يرى الإجابة على جواله</div>':'<button class="peek" id="peek">👁 اضغط مطوّلاً لرؤية الإجابة (للحكَم فقط)</button>'}`}
 function renderBadges(){$('#badges').innerHTML=[0,1].map(t=>(Q.dbl[t]?`<span class="chip bd t${t}">×2 ${esc(S.names[t])}</span>`:'')+(Q.retry[t]?`<span class="chip bd t${t}">🔁 ${esc(S.names[t])}</span>`:'')).join('')}
 $('#qCtrl').addEventListener('click',e=>{
   if(!Q||busy)return;const lb=e.target.closest('.lb');
@@ -538,10 +564,9 @@ $('#qCtrl').addEventListener('pointerdown',e=>{const p=e.target.closest('#peek')
 addEventListener('pointerup',()=>{const p=$('#peek.on');if(p){p.classList.remove('on');p.textContent='👁 اضغط مطوّلاً لرؤية الإجابة (للحكَم فقط)'}});
 
 function useLife(k){
-  const t=Q.cur;G.life[t][k]=false;SFX.pick();
+  const t=Q.cur;if(Q.life[t])return;G.life[t][k]=false;Q.life[t]=1;SFX.pick();
   if(k==='hint'){Q.hint=1;showHint()}
   if(k==='time'){if(T.id){T.left+=30;T.total=Math.max(T.total,T.left);drawTimer()}else startTimer(30);toast('⏱️ +30 ثانية')}
-  if(k==='double'){Q.dbl[t]=1;toast(`×2 — نقاط هذا السؤال مضاعفة لـ «${S.names[t]}»`)}
   if(k==='retry'){Q.retry[t]=1;toast(`🔁 «${S.names[t]}» لديهم محاولة ثانية إن أخطأوا`)}
   renderBadges();renderCtrl();updateHud()}
 function showHint(){
@@ -557,11 +582,11 @@ async function wrongAns(){
     banner(`الفرصة الآن لـ <b>${esc(S.names[Q.cur])}</b>`);renderCtrl();updateHud();startTimer(Math.ceil(S.time/2));busy=false;return}
   resolve(-1)}
 async function resolve(w){
-  Q.done=1;busy=true;stopTimer();
+  Q.done=1;Q.res=w;busy=true;stopTimer();
   const pts=w>=0?VALUES[Q.li]*(Q.dbl[w]?2:1):0;G.used[Q.ci+'-'+Q.li]={w,pts};
   $('#qCtrl').innerHTML='';$('#qHint').innerHTML='';
   const A=$('#qAns');A.innerHTML=`<small>الإجابة</small><b>${esc(Q.a)}</b>${Q.f?`<p class="q-fact">💡 ${esc(Q.f)}</p>`:''}`;A.className='q-ans show '+(w>=0?'':'bad');$('#qMid').classList.add('done');
-  if(w>=0){SFX.ok();G.score[w]+=pts;const r=$('#qcard').getBoundingClientRect();burst(TC[w],r.left+r.width/2,r.top+r.height/2);flyPts(w,pts)}
+  J.push();if(w>=0){SFX.ok();G.score[w]+=pts;const r=$('#qcard').getBoundingClientRect();burst(TC[w],r.left+r.width/2,r.top+r.height/2);flyPts(w,pts)}
   await wait(900);
   $('#qCtrl').innerHTML=`<div class="result ${w>=0?'':'bad'}">${w>=0?`🎉 <b style="color:${TC[w]}">${esc(S.names[w])}</b> +${pts} نقطة`:'لم يحصل أحد على النقاط هذه المرة'}</div><button class="btn" id="contBtn">متابعة ←</button>`;
   busy=false}
@@ -592,6 +617,35 @@ function startTimer(sec){stopTimer();setTimer(sec);T.id=setInterval(()=>{T.left-
 function stopTimer(){clearInterval(T.id);T.id=0}
 
 /* ---------- end ---------- */
+/* ---------- judge phone: the tablet hosts a PeerJS room, the judge's phone opens judge.html from the QR code ---------- */
+const addScript=(urls)=>new Promise((res,rej)=>{const go=i=>{if(i>=urls.length)return rej(new Error('nolib'));const s=document.createElement('script');s.src=urls[i];s.onload=res;s.onerror=()=>go(i+1);document.head.appendChild(s)};go(0)});
+const J={peer:null,conns:new Set(),code:'',tm:0,
+  on(){return [...this.conns].some(c=>c.open)},
+  push(){clearTimeout(this.tm);this.tm=setTimeout(()=>this.send(),40)},
+  send(){if(!this.conns.size)return;const c=Q&&G.cats[Q.ci].cat;
+    const m={t:'state',names:S.names,score:G?G.score:[0,0],q:Q&&{cat:c.icon+' '+c.name,pts:VALUES[Q.li],dbl:Q.dbl[Q.cur],q:Q.q,a:Q.a,f:Q.f,img:Q.img,cur:Q.cur,team:S.names[Q.cur],ready:!busy&&!Q.done,done:Q.done,res:Q.res}};
+    this.conns.forEach(c=>{if(c.open)try{c.send(m)}catch(e){}})},
+  status(){const n=[...this.conns].filter(c=>c.open).length,el=$('#jSt');
+    el.textContent=this.peer?(n?`✓ الحكَم متصل${n>1?' ('+n+')':''}`:'بانتظار اتصال الحكَم…'):'';el.classList.toggle('ok',n>0);
+    document.querySelectorAll('#jBtn,#jBtn2').forEach(b=>b.classList.toggle('on',n>0));if(Q&&!Q.done&&!busy)renderCtrl()},
+  async open(){$('#jm').classList.add('show');if(this.peer)return;
+    try{await addScript(['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js']);
+      await addScript(['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','https://unpkg.com/qrcode-generator@1.4.4/qrcode.js'])}
+    catch(e){$('#jQr').textContent='تعذّر التحميل — تحقق من الإنترنت';return}
+    for(let i=0;i<4&&!this.peer;i++){const code=String(10000+Math.random()*90000|0);
+      this.peer=await new Promise(r=>{const pr=new Peer('midan-j-'+code);pr.on('open',()=>r(pr));pr.on('error',()=>{try{pr.destroy()}catch(e){}r(null)})});
+      if(this.peer)this.code=code}
+    if(!this.peer){$('#jQr').textContent='تعذّر إنشاء الغرفة — حاول مرة أخرى';return}
+    this.peer.on('disconnected',()=>{try{this.peer.reconnect()}catch(e){}});
+    this.peer.on('connection',cn=>{cn.on('open',()=>{this.conns.add(cn);this.status();this.send()});
+      cn.on('data',d=>{if(d&&d.t==='judge'&&Q&&!Q.done&&!busy)d.ok?resolve(Q.cur):wrongAns()});
+      cn.on('close',()=>{this.conns.delete(cn);this.status()});cn.on('error',()=>{})});
+    const url=new URL('judge.html?r='+this.code,location.href).href,qr=qrcode(0,'M');qr.addData(url);qr.make();
+    $('#jQr').innerHTML=qr.createSvgTag({cellSize:6,margin:2,scalable:true});$('#jCode').textContent=this.code;
+    $('#jLink').href=url;$('#jLink').textContent=url;this.status()}};
+document.querySelectorAll('#jBtn,#jBtn2').forEach(b=>b.onclick=()=>{SFX.click();J.open()});
+$('#jClose').onclick=()=>{SFX.click();$('#jm').classList.remove('show')};
+
 function endGame(){
   stopTimer();const [a,b]=G.score,w=a===b?-1:a>b?0:1;
   $('#winLbl').textContent=w<0?'النتيجة':'الفائز';$('#winName').textContent=w<0?'تعادل!':S.names[w];$('#winName').style.color=w<0?'var(--gold)':TC[w];
